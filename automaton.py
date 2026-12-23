@@ -34,3 +34,24 @@ class Automaton:
                 raise ValueError("Transition endpoints must belong to Q.")
             if symbol not in self.alphabet:
                 raise ValueError("Transition symbol must belong to the alphabet.")
+
+    def successeurs(self, etats: Iterable[str], lettre: str) -> set[str]:
+        """Calcule les états accessibles en lisant une lettre."""
+        etats = frozenset(etats)
+        if not etats <= self.states:
+            raise ValueError("Les états doivent appartenir à Q.")
+
+        return {
+            arrivee
+            for depart, symbole, arrivee in self.transitions
+            if depart in etats and symbole == lettre
+        }
+
+    def accepte(self, mot: str) -> bool:
+        """Indique si le mot appartient au langage de l'automate."""
+        etats = self.initial_states
+
+        for lettre in mot:
+            etats = self.successeurs(etats, lettre)
+
+        return bool(etats & self.final_states)

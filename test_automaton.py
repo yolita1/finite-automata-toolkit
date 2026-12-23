@@ -60,5 +60,35 @@ class AutomatonTests(unittest.TestCase):
         self.assertEqual(automaton.states, {"0", "1"})
 
 
+    def test_successeurs(self):
+        automate = self.make_automaton(
+            transitions={("0", "a", "0"), ("0", "a", "1")}
+        )
+        self.assertEqual(automate.successeurs({"0"}, "a"), {"0", "1"})
+        self.assertEqual(automate.successeurs({"1"}, "a"), set())
+        with self.assertRaises(ValueError):
+            automate.successeurs({"2"}, "a")
+
+    def test_reconnaissance(self):
+        automate = self.make_automaton()
+        self.assertTrue(automate.accepte("a"))
+        for mot in ("", "aa", "b"):
+            with self.subTest(mot=mot):
+                self.assertFalse(automate.accepte(mot))
+
+    def test_reconnaissance_non_deterministe(self):
+        automate = self.make_automaton(
+            transitions={("0", "a", "0"), ("0", "a", "1")}
+        )
+        self.assertTrue(automate.accepte("aa"))
+
+    def test_mot_vide(self):
+        self.assertTrue(self.make_automaton(final_states={"0"}).accepte(""))
+        self.assertFalse(self.make_automaton(initial_states=set()).accepte(""))
+        self.assertTrue(
+            self.make_automaton(initial_states={"0", "1"}).accepte("")
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

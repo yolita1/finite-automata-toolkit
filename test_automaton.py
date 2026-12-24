@@ -90,5 +90,37 @@ class AutomatonTests(unittest.TestCase):
         )
 
 
+    def test_determinisation(self):
+        automate = self.make_automaton(
+            transitions={("0", "a", "0"), ("0", "a", "1")}
+        )
+        resultat = automate.determinise()
+        self.assertEqual(len(resultat.initial_states), 1)
+        for etat in resultat.states:
+            for lettre in resultat.alphabet:
+                self.assertEqual(len(resultat.successeurs({etat}, lettre)), 1)
+        for mot in ("", "a", "aa", "aaa", "b"):
+            self.assertEqual(resultat.accepte(mot), automate.accepte(mot))
+
+    def test_determinisation_puits(self):
+        resultat = self.make_automaton().determinise()
+        self.assertEqual(len(resultat.states), 3)
+        self.assertTrue(resultat.accepte("a"))
+        self.assertFalse(resultat.accepte("aa"))
+
+    def test_determinisation_initial_vide(self):
+        resultat = self.make_automaton(initial_states=set()).determinise()
+        self.assertEqual(len(resultat.states), 1)
+        self.assertFalse(resultat.accepte(""))
+        self.assertFalse(resultat.accepte("a"))
+
+    def test_determinisation_multiples_initiaux(self):
+        automate = self.make_automaton(initial_states={"0", "1"})
+        resultat = automate.determinise()
+        self.assertTrue(resultat.accepte(""))
+        self.assertTrue(resultat.accepte("a"))
+        self.assertFalse(resultat.accepte("aa"))
+
+
 if __name__ == "__main__":
     unittest.main()

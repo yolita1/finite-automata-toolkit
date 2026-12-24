@@ -55,3 +55,32 @@ class Automaton:
             etats = self.successeurs(etats, lettre)
 
         return bool(etats & self.final_states)
+
+    def determinise(self) -> "Automaton":
+        """Construit un automate déterministe reconnaissant le même langage."""
+        initial = self.initial_states
+        noms = {initial: "D0"}
+        en_attente = [initial]
+        transitions = set()
+
+        while en_attente:
+            etats = en_attente.pop()
+
+            for lettre in sorted(self.alphabet):
+                suivants = frozenset(self.successeurs(etats, lettre))
+
+                if suivants not in noms:
+                    noms[suivants] = f"D{len(noms)}"
+                    en_attente.append(suivants)
+
+                transitions.add((noms[etats], lettre, noms[suivants]))
+
+        finaux = {
+            nom for etats, nom in noms.items()
+            if etats & self.final_states
+        }
+
+        return Automaton(
+            noms.values(), self.alphabet,
+            transitions, {"D0"}, finaux
+        )

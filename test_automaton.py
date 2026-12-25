@@ -122,5 +122,39 @@ class AutomatonTests(unittest.TestCase):
         self.assertFalse(resultat.accepte("aa"))
 
 
+    def test_produit(self):
+        a = self.make_automaton(
+            alphabet={"a", "b"},
+            transitions={("0", "a", "0"), ("0", "a", "1")}
+        )
+        b = self.make_automaton(
+            alphabet={"a", "b"},
+            transitions={("0", "b", "0"), ("0", "a", "1")}
+        )
+        u, i = a.union(b), a.intersection(b)
+        for mot in ("", "a", "aa", "ba", "b", "ab", "c"):
+            self.assertEqual(u.accepte(mot), a.accepte(mot) or b.accepte(mot))
+            self.assertEqual(i.accepte(mot), a.accepte(mot) and b.accepte(mot))
+
+    def test_produit_mot_vide(self):
+        a = self.make_automaton(final_states={"0"})
+        b = self.make_automaton()
+        self.assertTrue(a.union(b).accepte(""))
+        self.assertFalse(a.intersection(b).accepte(""))
+
+    def test_produit_alphabet_vide(self):
+        a = self.make_automaton(alphabet=set(), transitions=set(), final_states={"0"})
+        b = self.make_automaton(alphabet=set(), transitions=set(), initial_states=set())
+        self.assertTrue(a.union(b).accepte(""))
+        self.assertFalse(a.intersection(b).accepte(""))
+
+    def test_produit_alphabets_distincts(self):
+        a = self.make_automaton()
+        b = self.make_automaton(alphabet={"b"}, transitions=set())
+        for operation in (a.union, a.intersection):
+            with self.assertRaises(ValueError):
+                operation(b)
+
+
 if __name__ == "__main__":
     unittest.main()

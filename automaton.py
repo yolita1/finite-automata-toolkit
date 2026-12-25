@@ -84,3 +84,29 @@ class Automaton:
             noms.values(), self.alphabet,
             transitions, {"D0"}, finaux
         )
+
+    def _produit(self, autre, est_final):
+        """Construit le produit de deux automates sur le même alphabet."""
+        if self.alphabet != autre.alphabet:
+            raise ValueError("Les alphabets doivent être identiques.")
+        a, b = self.determinise(), autre.determinise()
+        delta_a = {(p, l): r for p, l, r in a.transitions}
+        delta_b = {(q, l): r for q, l, r in b.transitions}
+        couples = [(p, q) for p in a.states for q in b.states]
+        noms = {(p, q): f"{p}:{q}" for p, q in couples}
+        transitions = {
+            (noms[p, q], l, noms[delta_a[p, l], delta_b[q, l]])
+            for p, q in couples for l in a.alphabet
+        }
+        finaux = {
+            noms[p, q] for p, q in couples
+            if est_final(p in a.final_states, q in b.final_states)
+        }
+        return Automaton(noms.values(), a.alphabet, transitions,
+                         {noms["D0", "D0"]}, finaux)
+
+    def union(self, autre):
+        return self._produit(autre, lambda x, y: x or y)
+
+    def intersection(self, autre):
+        return self._produit(autre, lambda x, y: x and y)

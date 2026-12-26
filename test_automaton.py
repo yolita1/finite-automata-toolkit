@@ -156,5 +156,24 @@ class AutomatonTests(unittest.TestCase):
                 operation(b)
 
 
+    def test_complementaire(self):
+        automate = self.make_automaton()
+        resultat = automate.complementaire()
+        for mot in ("", "a", "aa", "aaa"):
+            self.assertEqual(resultat.accepte(mot), not automate.accepte(mot))
+        self.assertFalse(resultat.accepte("b"))
+
+    def test_complementaire_initial_vide(self):
+        automate = self.make_automaton(initial_states=set())
+        resultat = automate.complementaire()
+        for mot in ("", "a", "aa"):
+            self.assertTrue(resultat.accepte(mot))
+
+    def test_complementaire_alphabet_vide(self):
+        automate = self.make_automaton(alphabet=set(), transitions=set())
+        self.assertTrue(automate.complementaire().accepte(""))
+        self.assertFalse(automate.complementaire().accepte("a"))
+
+
 if __name__ == "__main__":
     unittest.main()

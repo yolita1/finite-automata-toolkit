@@ -110,3 +110,11 @@ class Automaton:
 
     def intersection(self, autre):
         return self._produit(autre, lambda x, y: x and y)
+
+    def complementaire(self) -> "Automaton":
+        """Reconnaît le complémentaire du langage dans alphabet*."""
+        automate = self.determinise()
+        return Automaton(
+            automate.states, automate.alphabet, automate.transitions,
+            automate.initial_states, automate.states - automate.final_states
+        )

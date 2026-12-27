@@ -175,5 +175,34 @@ class AutomatonTests(unittest.TestCase):
         self.assertFalse(automate.complementaire().accepte("a"))
 
 
+    def test_difference(self):
+        a = self.make_automaton(
+            transitions={("0", "a", "0"), ("0", "a", "1")}
+        )
+        b = self.make_automaton()
+        resultat = a.difference(b)
+        for mot in ("", "a", "aa", "aaa", "b"):
+            self.assertEqual(resultat.accepte(mot),
+                             a.accepte(mot) and not b.accepte(mot))
+
+    def test_difference_identique(self):
+        a = self.make_automaton()
+        for mot in ("", "a", "aa"):
+            self.assertFalse(a.difference(a).accepte(mot))
+
+    def test_difference_mot_vide(self):
+        a = self.make_automaton(alphabet=set(), transitions=set(),
+                                final_states={"0"})
+        b = self.make_automaton(alphabet=set(), transitions=set())
+        self.assertTrue(a.difference(b).accepte(""))
+        self.assertFalse(b.difference(a).accepte(""))
+
+    def test_difference_alphabets_distincts(self):
+        a = self.make_automaton()
+        b = self.make_automaton(alphabet={"b"}, transitions=set())
+        with self.assertRaises(ValueError):
+            a.difference(b)
+
+
 if __name__ == "__main__":
     unittest.main()

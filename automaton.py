@@ -118,3 +118,7 @@ class Automaton:
             automate.states, automate.alphabet, automate.transitions,
             automate.initial_states, automate.states - automate.final_states
         )
+
+    def difference(self, autre: "Automaton") -> "Automaton":
+        """Reconnaît les mots acceptés par self mais pas par autre."""
+        return self._produit(autre, lambda x, y: x and not y)

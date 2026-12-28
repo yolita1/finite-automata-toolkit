@@ -122,3 +122,24 @@ class Automaton:
     def difference(self, autre: "Automaton") -> "Automaton":
         """Reconnaît les mots acceptés par self mais pas par autre."""
         return self._produit(autre, lambda x, y: x and not y)
+
+    def est_vide(self) -> bool:
+        voisins = {etat: set() for etat in self.states}
+
+        for depart, _, arrivee in self.transitions:
+            voisins[depart].add(arrivee)
+
+        visites = set(self.initial_states)
+        en_attente = list(visites)
+
+        while en_attente:
+            etat = en_attente.pop()
+
+            if etat in self.final_states:
+                return False
+
+            for suivant in voisins[etat] - visites:
+                visites.add(suivant)
+                en_attente.append(suivant)
+
+        return True

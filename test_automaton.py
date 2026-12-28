@@ -204,5 +204,23 @@ class AutomatonTests(unittest.TestCase):
             a.difference(b)
 
 
+    def test_langage_non_vide(self):
+        self.assertFalse(self.make_automaton().est_vide())
+
+    def test_langage_vide_cycle(self):
+        automate = self.make_automaton(transitions={("0", "a", "0")})
+        self.assertTrue(automate.est_vide())
+
+    def test_langage_mot_vide(self):
+        automate = self.make_automaton(
+            initial_states={"0", "1"}, alphabet=set(), transitions=set()
+        )
+        self.assertFalse(automate.est_vide())
+
+    def test_langage_vide_sans_initial_ou_final(self):
+        self.assertTrue(self.make_automaton(initial_states=set()).est_vide())
+        self.assertTrue(self.make_automaton(final_states=set()).est_vide())
+
+
 if __name__ == "__main__":
     unittest.main()

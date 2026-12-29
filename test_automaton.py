@@ -222,5 +222,29 @@ class AutomatonTests(unittest.TestCase):
         self.assertTrue(self.make_automaton(final_states=set()).est_vide())
 
 
+    def test_equivalence_renommage(self):
+        a = self.make_automaton()
+        b = Automaton({"x", "y"}, {"a"}, {("x", "a", "y")}, {"x"}, {"y"})
+        self.assertTrue(a.est_equivalent(b))
+        self.assertTrue(a.est_equivalent(a.determinise()))
+
+    def test_equivalence_langages_distincts(self):
+        a = self.make_automaton()
+        b = self.make_automaton(final_states={"0"})
+        self.assertFalse(a.est_equivalent(b))
+        self.assertFalse(b.est_equivalent(a))
+
+    def test_equivalence_langages_vides(self):
+        a = self.make_automaton(initial_states=set())
+        b = self.make_automaton(final_states=set())
+        self.assertTrue(a.est_equivalent(b))
+
+    def test_equivalence_alphabets_distincts(self):
+        a = self.make_automaton()
+        b = self.make_automaton(alphabet={"b"}, transitions=set())
+        with self.assertRaises(ValueError):
+            a.est_equivalent(b)
+
+
 if __name__ == "__main__":
     unittest.main()

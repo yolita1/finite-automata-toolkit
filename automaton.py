@@ -143,3 +143,9 @@ class Automaton:
                 en_attente.append(suivant)
 
         return True
+
+    def est_equivalent(self, autre: "Automaton") -> bool:
+        """Indique si les deux automates reconnaissent le même langage."""
+        return self._produit(
+            autre, lambda x, y: x != y
+        ).est_vide()

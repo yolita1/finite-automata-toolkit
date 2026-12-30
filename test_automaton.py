@@ -246,5 +246,43 @@ class AutomatonTests(unittest.TestCase):
             a.est_equivalent(b)
 
 
+    def test_minimisation_etats_equivalents(self):
+        a = Automaton(
+            {"0", "1", "2", "3"}, {"a", "b"},
+            {("0", "a", "1"), ("0", "b", "2"),
+             ("1", "a", "1"), ("1", "b", "1"),
+             ("2", "a", "2"), ("2", "b", "2"),
+             ("3", "a", "3"), ("3", "b", "3")}, {"0"}, {"1", "2"}
+        )
+        b = a.minimise()
+        self.assertEqual(len(b.states), 2)
+        self.assertTrue(a.est_equivalent(b))
+
+    def test_minimisation_langage_fini(self):
+        a = self.make_automaton()
+        b = a.minimise()
+        self.assertEqual(len(b.states), 3)
+        self.assertTrue(a.est_equivalent(b))
+        self.assertEqual(len(b.minimise().states), len(b.states))
+
+    def test_minimisation_langages_triviaux(self):
+        for a in (
+            self.make_automaton(initial_states=set()),
+            self.make_automaton(alphabet=set(), transitions=set(),
+                                final_states={"0"}),
+            self.make_automaton(final_states={"0", "1"},
+                                transitions={("0", "a", "1"), ("1", "a", "1")}),
+        ):
+            b = a.minimise()
+            self.assertEqual(len(b.states), 1)
+            self.assertTrue(a.est_equivalent(b))
+
+    def test_minimisation_non_deterministe(self):
+        a = self.make_automaton(transitions={("0", "a", "0"), ("0", "a", "1")})
+        b = a.minimise()
+        self.assertEqual(len(b.states), 2)
+        self.assertTrue(a.est_equivalent(b))
+
+
 if __name__ == "__main__":
     unittest.main()

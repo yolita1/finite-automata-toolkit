@@ -149,3 +149,39 @@ class Automaton:
         return self._produit(
             autre, lambda x, y: x != y
         ).est_vide()
+
+    def minimise(self) -> "Automaton":
+        """Construit un automate déterministe complet minimal."""
+        a = self.determinise()
+        delta = {(p, l): q for p, l, q in a.transitions}
+        lettres = sorted(a.alphabet)
+
+        classes = {p: int(p in a.final_states)
+                   for p in a.states}
+
+        while True:
+            groupes = {}
+            nouvelles = {}
+
+            for p in sorted(a.states):
+                signature = (
+                    classes[p],
+                    tuple(classes[delta[p, l]] for l in lettres)
+                )
+                nouvelles[p] = groupes.setdefault(
+                    signature, len(groupes)
+                )
+
+            if nouvelles == classes:
+                break
+
+            classes = nouvelles
+
+        noms = {p: f"M{c}" for p, c in classes.items()}
+
+        return Automaton(
+            noms.values(), a.alphabet,
+            {(noms[p], l, noms[q]) for p, l, q in a.transitions},
+            {noms[p] for p in a.initial_states},
+            {noms[p] for p in a.final_states}
+        )

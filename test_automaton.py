@@ -284,5 +284,35 @@ class AutomatonTests(unittest.TestCase):
         self.assertTrue(a.est_equivalent(b))
 
 
+    def test_pipeline_suffixe_01(self):
+        from itertools import product
+
+        a = Automaton(
+            {"0", "1", "2"}, {"0", "1"},
+            {("0", "0", "0"), ("0", "1", "0"),
+             ("0", "0", "1"), ("1", "1", "2")},
+            {"0"}, {"2"}
+        )
+
+        b = a.minimise()
+        c = b.complementaire()
+
+        self.assertEqual(len(b.states), 3)
+        self.assertTrue(a.est_equivalent(b))
+        self.assertTrue(b.intersection(c).est_vide())
+
+        union = b.union(c)
+
+        for n in range(7):
+            for lettres in product("01", repeat=n):
+                mot = "".join(lettres)
+                attendu = mot.endswith("01")
+
+                self.assertEqual(a.accepte(mot), attendu)
+                self.assertEqual(b.accepte(mot), attendu)
+                self.assertEqual(c.accepte(mot), not attendu)
+                self.assertTrue(union.accepte(mot))
+
+
 if __name__ == "__main__":
     unittest.main()
